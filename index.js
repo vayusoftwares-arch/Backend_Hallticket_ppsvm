@@ -7,7 +7,7 @@ import form_router from "./form/router/form_router.js";
 dotenv.config();
 const app=express();
 app.use(cors({
-    origin: "http://localhost:3000"
+    origin: "https://hallticketapp.vercel.app/"
 }));
 
 app.use(express.json());
