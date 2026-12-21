@@ -3,11 +3,14 @@ import dotenv from "dotenv";
 import cors from "cors"
 
 import form_router from "./form/router/form_router.js";
-
 dotenv.config();
+const vercelPath=process.env.VEREL_PATH
 const app=express();
 app.use(cors({
-    origin: "https://hallticketapp.vercel.app/"
+    origin:[
+    "http://localhost:3000",
+    vercelPath
+    ]
 }));
 
 app.use(express.json());
