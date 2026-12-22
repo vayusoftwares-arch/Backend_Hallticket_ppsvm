@@ -327,15 +327,16 @@ class download_controller {
   </div>
 </body>
 </html>`;
-            console.log("Puppeteer Cache:", puppeteer.configuration.cacheDirectory);
-            console.log("Chrome Path:", puppeteer.executablePath());
             browser = await puppeteer.launch({
                 headless: true,
                 args: ["--no-sandbox", "--disable-setuid-sandbox"]
             });
 
             const page = await browser.newPage();
-            await page.setContent(html, { waitUntil: "networkidle0" });
+            await page.setContent(html, {
+                waitUntil: "domcontentloaded",
+                timeout: 60000
+            });
             const pdfBuffer = await page.pdf({
                 format: "A4",
                 printBackground: true,
