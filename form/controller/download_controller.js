@@ -288,11 +288,10 @@ class download_controller {
   <div class="frame">
     <div>
       <div class="header">
-        ${
-            logoUrl
-                ? `<img class="logo" src="${logoUrl}" alt="Logo" />`
-                : `<div class="logo-fallback">PPSV</div>`
-        }
+        ${logoUrl
+                    ? `<img class="logo" src="${logoUrl}" alt="Logo" />`
+                    : `<div class="logo-fallback">PPSV</div>`
+                }
         <div class="header-text">
           <p class="school">P.P. SAVANI VIDHYAMANDIR</p>
           <p class="exam">TAPI TALLENT SEARCH EXAMINATION-2026-2027</p>
@@ -328,7 +327,8 @@ class download_controller {
   </div>
 </body>
 </html>`;
-
+            console.log("Puppeteer Cache:", puppeteer.configuration.cacheDirectory);
+            console.log("Chrome Path:", puppeteer.executablePath());
             browser = await puppeteer.launch({
                 headless: true,
                 args: ["--no-sandbox", "--disable-setuid-sandbox"]
@@ -362,7 +362,7 @@ class download_controller {
             res.destroy(error);
         } finally {
             if (browser) {
-                await browser.close().catch(() => {});
+                await browser.close().catch(() => { });
             }
         }
     }
