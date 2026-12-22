@@ -6,7 +6,13 @@ class form_controller {
         try {
 
             const studentData = req.body;
-
+            const phoneStatus = await FormRepository.checkPhone(studentData.Phone)
+            if (phoneStatus) {
+                return res.status(409).json({
+                    success: false,
+                    message: "Phone number already exists"
+                });
+            }
             const response = await FormRepository.createStudent(studentData);
 
             return res.status(201).json({

@@ -3,41 +3,47 @@ import mongoose from "mongoose";
 
 const formSchema = new mongoose.Schema(
     {
-        fullName: {
+        RollNumber: {
+            type: String,
+            unique: true,
+            required: true
+        },
+        FullName: {
             type: String,
             required: true,
             trim: true
         },
 
-        className: {
+        ClassName: {
             type: String,
             required: true
         },
 
-        medium: {
+        Medium: {
             type: String,
             required: true
         },
 
-        schoolName: {
+        SchoolName: {
             type: String,
             required: true,
             trim: true
         },
 
-        address: {
+        Address: {
             type: String,
             required: true
         },
 
-        phone: {
+        Phone: {
             type: String,
             required: true,
+            unique: true,
             minlength: 10,
             maxlength: 10
         },
 
-        email: {
+        Email: {
             type: String,
             required: true,
             trim: true,
