@@ -11,32 +11,41 @@ class form_repository {
 
     async createStudent(studentData) {
 
-        const counter = await counter_model.findByIdAndUpdate(
-            "studentRollNumber",
-            {
-                $inc: { SeatNumber: 1 }
-            },
-            {
-                returnDocument: "after",
-                upsert: true,
-                setDefaultsOnInsert: true
-            }
-        );
+        try {
+            const counter = await counter_model.findByIdAndUpdate(
+                "studentRollNumber",
+                {
+                    $inc: { SeatNumber: 1 }
+                },
+                {
+                    returnDocument: "after",
+                    upsert: true,
+                    setDefaultsOnInsert: true
+                }
+            );
 
-        const SeatNumber = `PPSVM-${String(counter.SeatNumber+999).padStart(1, "0")}`;
+            const SeatNumber = `PPSVM-${counter.SeatNumber + 999}`;
 
-        const response = await form_model.create({
-            SeatNumber: SeatNumber,
-            FullName: studentData.FullName,
-            ClassName: studentData.ClassName,
-            Medium: studentData.Medium,
-            SchoolName: studentData.SchoolName,
-            Address: studentData.Address,
-            Phone: studentData.Phone,
-            Email: studentData.Email
-        });
+            console.log("Generated SeatNumber:", SeatNumber);
 
-        return response;
+            const response = await form_model.create({
+                SeatNumber,
+                FullName: studentData.FullName,
+                ClassName: studentData.ClassName,
+                Medium: studentData.Medium,
+                SchoolName: studentData.SchoolName,
+                Address: studentData.Address,
+                Phone: studentData.Phone,
+                Email: studentData.Email
+            });
+
+            console.log("Student Saved:", response);
+
+            return response;
+
+        } catch (error) {
+            throw error;
+        }
     }
 }
 
