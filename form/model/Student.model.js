@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 
 const formSchema = new mongoose.Schema(
     {
-        RollNumber: {
+        SeatNumber: {
             type: String,
             unique: true,
             required: true

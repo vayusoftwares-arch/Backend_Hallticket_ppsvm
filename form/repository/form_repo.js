@@ -23,10 +23,10 @@ class form_repository {
             }
         );
 
-        const SeatNumber = `PPSVM-${String(counter.RollNumber+999).padStart(1, "0")}`;
+        const SeatNumber = `PPSVM-${String(counter.SeatNumber+999).padStart(1, "0")}`;
 
         const response = await form_model.create({
-            RollNumber: SeatNumber,
+            SeatNumber: SeatNumber,
             FullName: studentData.FullName,
             ClassName: studentData.ClassName,
             Medium: studentData.Medium,
