@@ -18,5 +18,8 @@
     "mongoose": "^9.13.4",
     "pdfkit": "^0.21.0",
     "puppeteer": "^26.3.0"
+  },
+  "allowScripts": {
+    "puppeteer@26.3.0": true
   }
 }
