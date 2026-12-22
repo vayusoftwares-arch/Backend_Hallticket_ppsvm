@@ -14,7 +14,7 @@ class form_repository {
         const counter = await counter_model.findByIdAndUpdate(
             "studentRollNumber",
             {
-                $inc: { RollNumber: 1 }
+                $inc: { SeatNumber: 1 }
             },
             {
                 returnDocument: "after",
@@ -23,10 +23,10 @@ class form_repository {
             }
         );
 
-        const rollNumber = `PPSVM-${String(counter.RollNumber+999).padStart(1, "0")}`;
+        const SeatNumber = `PPSVM-${String(counter.RollNumber+999).padStart(1, "0")}`;
 
         const response = await form_model.create({
-            RollNumber: rollNumber,
+            RollNumber: SeatNumber,
             FullName: studentData.FullName,
             ClassName: studentData.ClassName,
             Medium: studentData.Medium,

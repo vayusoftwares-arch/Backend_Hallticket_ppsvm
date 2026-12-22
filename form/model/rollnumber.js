@@ -5,7 +5,7 @@ const counterSchema = new mongoose.Schema({
         type: String,
         required: true
     },
-    RollNumber: {
+    SeatNumber: {
         type: Number,
         default: 0
     }
