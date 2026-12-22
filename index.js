@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import cors from "cors"
 
 import form_router from "./form/router/form_router.js";
+import download_router from "./form/router/download_router.js"
 dotenv.config();
 const vercelPath=process.env.VEREL_PATH
 const app=express();
@@ -16,5 +17,6 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use("/ExamApi",form_router)
+app.use("/ExamApi",download_router)
 
 export default app
