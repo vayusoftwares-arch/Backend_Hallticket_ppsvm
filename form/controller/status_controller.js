@@ -1,9 +1,9 @@
 import form_model from "../model/Student.model.js";
 
-const TARGET_CLASSES = [6, 7, 8, 9, 10];
+const TARGET_CLASSES = [5, 6, 7, 8, 9, 10];
 
 function extractClassNumber(className) {
-  const match = String(className ?? "").match(/\b(5|6|7|8|9|10)\b/);
+  const match = String(className ?? "").match(/(?:^|\D)(5|6|7|8|9|10)(?:\D|$)/);
   return match ? Number(match[1]) : null;
 }
 
@@ -30,7 +30,9 @@ class stats_controller {
         totalCandidates: rows.length,
         totalGujarati: 0,
         totalEnglish: 0,
+        unmatchedCount: 0,
         gujaratiByClass: {
+          class5: 0,
           class6: 0,
           class7: 0,
           class8: 0,
@@ -38,6 +40,7 @@ class stats_controller {
           class10: 0,
         },
         englishByClass: {
+          class5: 0,
           class6: 0,
           class7: 0,
           class8: 0,
@@ -54,12 +57,18 @@ class stats_controller {
           stats.totalGujarati += 1;
           if (TARGET_CLASSES.includes(classNum)) {
             stats.gujaratiByClass[`class${classNum}`] += 1;
+          } else {
+            stats.unmatchedCount += 1;
           }
         } else if (medium === "english") {
           stats.totalEnglish += 1;
           if (TARGET_CLASSES.includes(classNum)) {
             stats.englishByClass[`class${classNum}`] += 1;
+          } else {
+            stats.unmatchedCount += 1;
           }
+        } else {
+          stats.unmatchedCount += 1;
         }
       }
 
