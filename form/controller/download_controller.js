@@ -39,10 +39,31 @@ function toBase64DataUrl(filePath, mime = "image/png") {
   return `data:${mime};base64,${base64}`;
 }
 
+// Inline SVG symbols (safe in headless Puppeteer PDFs)
+const ICONS = {
+  seat: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v4H7z"/><path d="M5 7h14v9H5z"/><path d="M7 16v5M17 16v5"/></svg>`,
+  calendar: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+  clock: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+  user: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>`,
+  book: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+  globe: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>`,
+  school: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6-9 6-9-6z"/><path d="M7 12.5V18c0 1.5 2.2 2.5 5 2.5s5-1 5-2.5v-5.5"/></svg>`,
+  phone: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.6a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.8.3 1.7.6 2.6.7a2 2 0 0 1 1.8 2.3z"/></svg>`,
+  mail: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>`,
+  pin: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`,
+  building: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg>`,
+  info: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>`
+};
+
 function generateRows(rows) {
-  return rows.map(([label, value]) => `
+  return rows.map(([iconKey, label, value]) => `
         <tr>
-            <th>${escapeHtml(label)}</th>
+            <th>
+                <span class="th-inner">
+                    ${ICONS[iconKey] || ""}
+                    <span>${escapeHtml(label)}</span>
+                </span>
+            </th>
             <td>${escapeHtml(value)}</td>
         </tr>
     `).join("");
@@ -78,14 +99,14 @@ function generateInstructions() {
 function generateHallTicketHTML(student, logoUrl, signUrl, examTime) {
 
   const rows = [
-    ["Full Name", student.FullName],
-    ["Class", student.ClassName],
-    ["Medium", student.Medium],
-    ["School Name", student.SchoolName],
-    ["Phone", student.Phone],
-    ["Email", student.Email],
-    ["Address", student.Address],
-    ["Exam Center", EXAM_CENTER]
+    ["user", "Full Name", student.FullName],
+    ["book", "Class", student.ClassName],
+    ["globe", "Medium", student.Medium],
+    ["school", "School Name", student.SchoolName],
+    ["phone", "Phone", student.Phone],
+    ["mail", "Email", student.Email],
+    ["pin", "Address", student.Address],
+    ["building", "Exam Center", EXAM_CENTER]
   ];
 
   return `<!DOCTYPE html>
@@ -115,6 +136,14 @@ function generateHallTicketHTML(student, logoUrl, signUrl, examTime) {
     * {
         box-sizing: border-box;
         font-family: "Noto Sans Gujarati", "Nirmala UI", "Shruti", sans-serif;
+    }
+
+    .icon {
+        width: 13px;
+        height: 13px;
+        flex-shrink: 0;
+        display: inline-block;
+        vertical-align: middle;
     }
 
     @page {
@@ -180,17 +209,20 @@ function generateHallTicketHTML(student, logoUrl, signUrl, examTime) {
         text-align: center;
     }
 
-    .school {
+   .school {
         margin: 0;
-        font-size: 19px;
+        font-size: 25px;
         font-weight: 700;
+        line-height: 1.15;
         color: var(--navy);
     }
 
     .exam {
-        margin: 3px 0;
-        font-size: 11px;
+        margin: 4px 0 3px;
+        font-size: 15px;
         font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: 0.4px;
         color: var(--gold);
     }
 
@@ -236,10 +268,18 @@ function generateHallTicketHTML(student, logoUrl, signUrl, examTime) {
     }
 
     .seat-label {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
         font-size: 10px;
         font-weight: 700;
         color: var(--muted);
         text-align: center;
+    }
+
+    .seat-label .icon {
+        color: var(--gold);
     }
 
     .seat-val,
@@ -276,6 +316,16 @@ function generateHallTicketHTML(student, logoUrl, signUrl, examTime) {
         border-right: 2px solid var(--gold);
     }
 
+    .th-inner {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .th-inner .icon {
+        color: var(--gold);
+    }
+
     tr:nth-child(even) td {
         background: var(--light);
     }
@@ -305,10 +355,17 @@ function generateHallTicketHTML(student, logoUrl, signUrl, examTime) {
     }
 
     .inst-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
         margin: 0 0 8px;
         font-size: 12px;
         font-weight: 700;
         color: var(--navy);
+    }
+
+    .inst-title .icon {
+        color: var(--gold);
     }
 
     .inst-list {
@@ -385,7 +442,7 @@ function generateHallTicketHTML(student, logoUrl, signUrl, examTime) {
             <div class="header-text">
 
                 <p class="school">
-                    P.P. SAVANI VIDHYAMANDIR
+                    P.P. SAVANI VIDHYAMANDIR,VYARA
                 </p>
 
                 <p class="exam">
@@ -411,21 +468,21 @@ function generateHallTicketHTML(student, logoUrl, signUrl, examTime) {
             <div class="seat-details">
 
                 <div class="seat-item">
-                    <div class="seat-label">SEAT NUMBER</div>
+                    <div class="seat-label">${ICONS.seat}<span>SEAT NUMBER</span></div>
                     <div class="seat-val">
                         ${escapeHtml(student.SeatNumber)}
                     </div>
                 </div>
 
                 <div class="seat-item">
-                    <div class="seat-label">EXAM DATE</div>
+                    <div class="seat-label">${ICONS.calendar}<span>EXAM DATE</span></div>
                     <div class="seat-val">
                         ${escapeHtml(EXAM_DATE)}
                     </div>
                 </div>
 
                 <div class="seat-item">
-                    <div class="seat-label">EXAM TIME</div>
+                    <div class="seat-label">${ICONS.clock}<span>EXAM TIME</span></div>
                     <div class="seat-val">
                         ${escapeHtml(examTime)}
                     </div>
@@ -448,7 +505,7 @@ function generateHallTicketHTML(student, logoUrl, signUrl, examTime) {
             <div class="inst-area">
 
                 <p class="inst-title">
-                    સૂચનાઓ (Instructions):
+                    ${ICONS.info}<span>સૂચનાઓ (Instructions):</span>
                 </p>
 
                 <ul class="inst-list">
