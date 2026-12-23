@@ -3,6 +3,9 @@ import mongoose from "mongoose";
 
 const formSchema = new mongoose.Schema(
     {
+        ExamTime:{
+            type: String
+        },
         SeatNumber: {
             type: String,
             unique: true,

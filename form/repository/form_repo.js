@@ -23,12 +23,13 @@ class form_repository {
                     setDefaultsOnInsert: true
                 }
             );
-
+            const serialNumber = counter.SeatNumber; // 1, 2, 3...
             const SeatNumber = `PPSVM-${counter.SeatNumber + 999}`;
-
+            const ExamTime = serialNumber <= 1400 ? "8:00 AM" : "10:00 AM";
             console.log("Generated SeatNumber:", SeatNumber);
 
             const response = await form_model.create({
+                ExamTime,
                 SeatNumber,
                 FullName: studentData.FullName,
                 ClassName: studentData.ClassName,
