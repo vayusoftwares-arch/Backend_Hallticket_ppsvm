@@ -46,12 +46,12 @@ const formSchema = new mongoose.Schema(
             maxlength: 10
         },
 
-        Email: {
-            type: String,
-            required: true,
-            trim: true,
-            lowercase: true
-        }
+        // Email: {
+        //     type: String,
+        //     required: true,
+        //     trim: true,
+        //     lowercase: true
+        // }
     },
     {
         timestamps: true
