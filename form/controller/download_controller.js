@@ -527,7 +527,7 @@ function generateHallTicketHTML(student, logoUrl, signUrl, examTime) {
             <div class="inst-area">
 
                 <p class="inst-title">
-                    ${ICONS.info}<span>સૂચનાઓ (Instructions):</span>
+                    ${ICONS.info}<span>Instructions (સૂચનાઓ):</span>
                 </p>
 
                 <ul class="inst-list">

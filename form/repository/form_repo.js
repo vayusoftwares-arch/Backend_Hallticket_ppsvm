@@ -23,7 +23,7 @@ class form_repository {
                 }
             );
 
-            const SeatNumber = `PPSVM-${counter.SeatNumber + 999}`;
+            const SeatNumber = counter.SeatNumber + 999;
             const existingCount = await form_model.countDocuments();
             const ExamTime = existingCount < 1400 ? "8:00 AM" : "10:00 AM";
 
