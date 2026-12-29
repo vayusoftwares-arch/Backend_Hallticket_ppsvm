@@ -11,12 +11,12 @@ const EXAM_DATE = "31/01/2027";
 const EXAM_CENTER = "P.P.SAVANI VIDHYAMANDIR (KATGADH)";
 
 function getExamTime(student) {
-  if (student?.ExamTime) return student.ExamTime;
+    if (student?.ExamTime) return student.ExamTime;
 
-  const num = Number(String(student?.SeatNumber ?? "").replace(/\D/g, ""));
-  if (!Number.isFinite(num) || num <= 0) return "10:00 AM";
+    const num = Number(String(student?.SeatNumber ?? "").replace(/\D/g, ""));
+    if (!Number.isFinite(num) || num <= 0) return "10:00 AM";
 
-  return num <= 1400 ? "8:00 AM" : "10:00 AM";
+    return num <= 1400 ? "8:00 AM" : "10:00 AM";
 }
 
 // ==========================================
@@ -32,30 +32,30 @@ function escapeHtml(value) {
 }
 
 function toBase64DataUrl(filePath, mime = "image/png") {
-  if (!fs.existsSync(filePath)) return null;
+    if (!fs.existsSync(filePath)) return null;
 
-  const base64 = fs.readFileSync(filePath).toString("base64");
+    const base64 = fs.readFileSync(filePath).toString("base64");
 
-  return `data:${mime};base64,${base64}`;
+    return `data:${mime};base64,${base64}`;
 }
 
 // Inline SVG symbols (safe in headless Puppeteer PDFs)
 const ICONS = {
-  seat: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v4H7z"/><path d="M5 7h14v9H5z"/><path d="M7 16v5M17 16v5"/></svg>`,
-  calendar: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
-  clock: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
-  user: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>`,
-  book: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
-  globe: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>`,
-  school: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6-9 6-9-6z"/><path d="M7 12.5V18c0 1.5 2.2 2.5 5 2.5s5-1 5-2.5v-5.5"/></svg>`,
-  phone: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.6a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.8.3 1.7.6 2.6.7a2 2 0 0 1 1.8 2.3z"/></svg>`,
-  pin: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`,
-  building: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg>`,
-  info: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>`
+    seat: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v4H7z"/><path d="M5 7h14v9H5z"/><path d="M7 16v5M17 16v5"/></svg>`,
+    calendar: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+    clock: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+    user: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>`,
+    book: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+    globe: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>`,
+    school: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6-9 6-9-6z"/><path d="M7 12.5V18c0 1.5 2.2 2.5 5 2.5s5-1 5-2.5v-5.5"/></svg>`,
+    phone: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.6a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.8.3 1.7.6 2.6.7a2 2 0 0 1 1.8 2.3z"/></svg>`,
+    pin: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`,
+    building: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg>`,
+    info: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>`
 };
 
 function generateRows(rows) {
-  return rows.map(([iconKey, label, value]) => `
+    return rows.map(([iconKey, label, value]) => `
         <tr>
             <th>
                 <span class="th-inner">
@@ -73,22 +73,46 @@ function generateRows(rows) {
 // ==========================================
 
 const instructions = [
-  "દરેક પરીક્ષાર્થીએ પરીક્ષા દરમિયાન પોતાનું હોલ ટિકિટ સાથે રાખવું ફરજિયાત છે.",
-  "પરીક્ષાર્થીએ પરીક્ષા શરૂ થવાના ઓછામાં ઓછા ૩૦ મિનિટ પહેલાં પરીક્ષા ખંડમાં હાજર રહેવું.",
-  "પરીક્ષા ખંડમાં મોબાઇલ ફોન, સ્માર્ટ વોચ અથવા અન્ય ઇલેક્ટ્રોનિક ઉપકરણો લાવવાની મનાઈ છે.",
-  "પરીક્ષામાં ગેરરીતિ કે નકલ કરતાં પકડાશે તો પરીક્ષાર્થી સામે નિયમ મુજબ કાર્યવાહી કરવામાં આવશે.",
-  "પરીક્ષા દરમિયાન પ્રશ્નપત્રમાં આપેલી સૂચનાઓનું ધ્યાનપૂર્વક પાલન કરવું.",
-  "પરીક્ષા દરમિયાન શિક્ષક કે નિરીક્ષકની પરવાનગી વિના પરીક્ષા ખંડ છોડવો નહીં.",
-  "પરીક્ષામાં લખવા માટે માત્ર વાદળી અથવા કાળી શાહીવાળી પેનનો જ ઉપયોગ કરવો."
+    {
+        en: "Every candidate must carry their hall ticket during the examination.",
+        gu: "દરેક પરીક્ષાર્થીએ પરીક્ષા દરમિયાન પોતાનું હોલ ટિકિટ સાથે રાખવું ફરજિયાત છે."
+    },
+    {
+        en: "Candidates must report to the exam hall at least 30 minutes before the exam starts.",
+        gu: "પરીક્ષાર્થીએ પરીક્ષા શરૂ થવાના ઓછામાં ઓછા ૩૦ મિનિટ પહેલાં પરીક્ષા ખંડમાં હાજર રહેવું."
+    },
+    {
+        en: "Mobile phones, smartwatches, and other electronic devices are strictly prohibited inside the exam hall.",
+        gu: "પરીક્ષા ખંડમાં મોબાઇલ ફોન, સ્માર્ટ વોચ અથવા અન્ય ઇલેક્ટ્રોનિક ઉપકરણો લાવવાની મનાઈ છે."
+    },
+    {
+        en: "Any malpractice or cheating will result in disciplinary action as per the rules.",
+        gu: "પરીક્ષામાં ગેરરીતિ કે નકલ કરતાં પકડાશે તો પરીક્ષાર્થી સામે નિયમ મુજબ કાર્યવાહી કરવામાં આવશે."
+    },
+    {
+        en: "Carefully follow all instructions printed on the question paper during the exam.",
+        gu: "પરીક્ષા દરમિયાન પ્રશ્નપત્રમાં આપેલી સૂચનાઓનું ધ્યાનપૂર્વક પાલન કરવું."
+    },
+    {
+        en: "Do not leave the exam hall without permission from the teacher or invigilator.",
+        gu: "પરીક્ષા દરમિયાન શિક્ષક કે નિરીક્ષકની પરવાનગી વિના પરીક્ષા ખંડ છોડવો નહીં."
+    },
+    {
+        en: "Use only a blue or black ink pen for writing in the exam.",
+        gu: "પરીક્ષામાં લખવા માટે માત્ર વાદળી અથવા કાળી શાહીવાળી પેનનો જ ઉપયોગ કરવો."
+    }
 ];
 
 function generateInstructions() {
-  return instructions.map((item, index) => `
-        <li>
-            <span class="num">${index + 1}.</span>
-            <span>${escapeHtml(item)}</span>
-        </li>
-    `).join("");
+    return instructions.map((item, index) => `
+    <li>
+      <span class="num">${index + 1}.</span>
+      <span style="display:flex;flex-direction:column;gap:2px;">
+        <span>${escapeHtml(item.en)}</span>
+        <span>${escapeHtml(item.gu)}</span>
+      </span>
+    </li>
+  `).join("");
 }
 
 // ==========================================
@@ -97,17 +121,17 @@ function generateInstructions() {
 
 function generateHallTicketHTML(student, logoUrl, signUrl, examTime) {
 
-  const rows = [
-    ["user", "Full Name", student.FullName],
-    ["book", "Class", student.ClassName],
-    ["globe", "Medium", student.Medium],
-    ["school", "School Name", student.SchoolName],
-    ["phone", "Phone", student.Phone],
-    ["pin", "Address", student.Address],
-    ["building", "Exam Center", EXAM_CENTER]
-  ];
+    const rows = [
+        ["user", "Full Name", student.FullName],
+        ["book", "Class", student.ClassName],
+        ["globe", "Medium", student.Medium],
+        ["school", "School Name", student.SchoolName],
+        ["phone", "Phone", student.Phone],
+        ["pin", "Address", student.Address],
+        ["building", "Exam Center", EXAM_CENTER]
+    ];
 
-  return `<!DOCTYPE html>
+    return `<!DOCTYPE html>
 <html lang="gu">
 
 <head>
@@ -433,9 +457,9 @@ function generateHallTicketHTML(student, logoUrl, signUrl, examTime) {
         <div class="header">
 
             ${logoUrl
-      ? `<img class="logo" src="${logoUrl}" alt="Logo" />`
-      : `<div class="logo-fallback">PPSV</div>`
-    }
+            ? `<img class="logo" src="${logoUrl}" alt="Logo" />`
+            : `<div class="logo-fallback">PPSV</div>`
+        }
 
             <div class="header-text">
 
@@ -548,117 +572,117 @@ function generateHallTicketHTML(student, logoUrl, signUrl, examTime) {
 
 class download_controller {
 
-  async candidatePhone(req, res) {
+    async candidatePhone(req, res) {
 
-    let browser;
+        let browser;
 
-    try {
+        try {
 
-      // Phone Validation
+            // Phone Validation
 
-      const phone = String(req.body?.Phone ?? "").trim();
+            const phone = String(req.body?.Phone ?? "").trim();
 
-      if (!/^\d{10}$/.test(phone)) {
-        return res.status(400).json({
-          success: false,
-          message: "Valid 10 digit phone number required"
-        });
-      }
+            if (!/^\d{10}$/.test(phone)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Valid 10 digit phone number required"
+                });
+            }
 
-      // Find Student
+            // Find Student
 
-      const student = await download_repo.getStudentByPhone(phone);
+            const student = await download_repo.getStudentByPhone(phone);
 
-      if (!student) {
-        return res.status(404).json({
-          success: false,
-          message: "Student not found"
-        });
-      }
+            if (!student) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Student not found"
+                });
+            }
 
-      const examTime = getExamTime(student);
+            const examTime = getExamTime(student);
 
-      // Load Images
+            // Load Images
 
-      const logoUrl = toBase64DataUrl(
-        path.resolve("public/slogo.png")
-      );
+            const logoUrl = toBase64DataUrl(
+                path.resolve("public/slogo.png")
+            );
 
-      const signUrl = toBase64DataUrl(
-        path.resolve("public/stampSign.png")
-      );
+            const signUrl = toBase64DataUrl(
+                path.resolve("public/stampSign.png")
+            );
 
-      // Generate HTML
+            // Generate HTML
 
-      const html = generateHallTicketHTML(
-        student,
-        logoUrl,
-        signUrl,
-        examTime
-      );
+            const html = generateHallTicketHTML(
+                student,
+                logoUrl,
+                signUrl,
+                examTime
+            );
 
-      // Launch Browser
+            // Launch Browser
 
-      browser = await puppeteer.launch({
-        headless: true,
-        args: [
-          "--no-sandbox",
-          "--disable-setuid-sandbox"
-        ]
-      });
+            browser = await puppeteer.launch({
+                headless: true,
+                args: [
+                    "--no-sandbox",
+                    "--disable-setuid-sandbox"
+                ]
+            });
 
-      const page = await browser.newPage();
+            const page = await browser.newPage();
 
-      // Load HTML
+            // Load HTML
 
-      await page.setContent(html, {
-        waitUntil: "domcontentloaded",
-        timeout: 60000
-      });
+            await page.setContent(html, {
+                waitUntil: "domcontentloaded",
+                timeout: 60000
+            });
 
-      // Generate PDF
+            // Generate PDF
 
-      const pdfBuffer = await page.pdf({
-        format: "A4",
-        printBackground: true,
-        preferCSSPageSize: true
-      });
+            const pdfBuffer = await page.pdf({
+                format: "A4",
+                printBackground: true,
+                preferCSSPageSize: true
+            });
 
-      // Send PDF
+            // Send PDF
 
-      res.setHeader(
-        "Content-Type",
-        "application/pdf"
-      );
+            res.setHeader(
+                "Content-Type",
+                "application/pdf"
+            );
 
-      res.setHeader(
-        "Content-Disposition",
-        `attachment; filename="HallTicket_${student.SeatNumber || phone}.pdf"`
-      );
+            res.setHeader(
+                "Content-Disposition",
+                `attachment; filename="HallTicket_${student.SeatNumber || phone}.pdf"`
+            );
 
-      return res.send(pdfBuffer);
+            return res.send(pdfBuffer);
 
-    } catch (error) {
+        } catch (error) {
 
-      console.log("Download PDF Error:", error);
+            console.log("Download PDF Error:", error);
 
-      if (!res.headersSent) {
-        return res.status(500).json({
-          success: false,
-          message: "Unable to generate Hall Ticket"
-        });
-      }
+            if (!res.headersSent) {
+                return res.status(500).json({
+                    success: false,
+                    message: "Unable to generate Hall Ticket"
+                });
+            }
 
-      res.destroy(error);
+            res.destroy(error);
 
-    } finally {
+        } finally {
 
-      if (browser) {
-        await browser.close().catch(() => { });
-      }
+            if (browser) {
+                await browser.close().catch(() => { });
+            }
 
+        }
     }
-  }
 }
 
 export default new download_controller();
