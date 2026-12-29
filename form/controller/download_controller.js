@@ -39,6 +39,66 @@ function toBase64DataUrl(filePath, mime = "image/png") {
     return `data:${mime};base64,${base64}`;
 }
 
+const CACHED_LOGO_URL = toBase64DataUrl(path.join(process.cwd(), "public/slogo.png"));
+const CACHED_SIGN_URL = toBase64DataUrl(path.join(process.cwd(), "public/stampSign.png"));
+
+// Singleton browser reuse (no disk/PDF cache)
+let browserPromise = null;
+
+async function getBrowser() {
+    if (browserPromise) {
+        const browser = await browserPromise;
+        if (browser.connected) return browser;
+        browserPromise = null;
+    }
+
+    browserPromise = puppeteer
+        .launch({
+            headless: true,
+            args: [
+                "--no-sandbox",
+                "--disable-setuid-sandbox",
+                "--disable-dev-shm-usage",
+                "--disable-gpu",
+                "--no-zygote"
+            ]
+        })
+        .then((browser) => {
+            browser.on("disconnected", () => {
+                browserPromise = null;
+            });
+            return browser;
+        })
+        .catch((err) => {
+            browserPromise = null;
+            throw err;
+        });
+
+    return browserPromise;
+}
+
+// Concurrency limit (max 2 PDFs rendered at once)
+let activeJobs = 0;
+const MAX_CONCURRENT = 2;
+const waitQueue = [];
+
+function acquireSlot() {
+    if (activeJobs < MAX_CONCURRENT) {
+        activeJobs++;
+        return Promise.resolve();
+    }
+    return new Promise((resolve) => waitQueue.push(resolve));
+}
+
+function releaseSlot() {
+    activeJobs--;
+    const next = waitQueue.shift();
+    if (next) {
+        activeJobs++;
+        next();
+    }
+}
+
 // Inline SVG symbols (safe in headless Puppeteer PDFs)
 const ICONS = {
     seat: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v4H7z"/><path d="M5 7h14v9H5z"/><path d="M7 16v5M17 16v5"/></svg>`,
@@ -231,7 +291,7 @@ function generateHallTicketHTML(student, logoUrl, signUrl, examTime) {
         text-align: center;
     }
 
-   .school {
+    .school {
         margin: 0;
         font-size: 25px;
         font-weight: 700;
@@ -574,7 +634,8 @@ class download_controller {
 
     async candidatePhone(req, res) {
 
-        let browser;
+        let page;
+        let slotAcquired = false;
 
         try {
 
@@ -602,42 +663,29 @@ class download_controller {
 
             const examTime = getExamTime(student);
 
-            // Load Images
-
-            const logoUrl = toBase64DataUrl(
-                path.resolve("public/slogo.png")
-            );
-
-            const signUrl = toBase64DataUrl(
-                path.resolve("public/stampSign.png")
-            );
+            await acquireSlot();
+            slotAcquired = true;
 
             // Generate HTML
 
             const html = generateHallTicketHTML(
                 student,
-                logoUrl,
-                signUrl,
+                CACHED_LOGO_URL,
+                CACHED_SIGN_URL,
                 examTime
             );
 
-            // Launch Browser
+            // Reuse Browser
 
-            browser = await puppeteer.launch({
-                headless: true,
-                args: [
-                    "--no-sandbox",
-                    "--disable-setuid-sandbox"
-                ]
-            });
+            const browser = await getBrowser();
 
-            const page = await browser.newPage();
+            page = await browser.newPage();
 
             // Load HTML
 
             await page.setContent(html, {
                 waitUntil: "domcontentloaded",
-                timeout: 60000
+                timeout: 30000
             });
 
             // Generate PDF
@@ -677,8 +725,12 @@ class download_controller {
 
         } finally {
 
-            if (browser) {
-                await browser.close().catch(() => { });
+            if (page) {
+                await page.close().catch(() => { });
+            }
+
+            if (slotAcquired) {
+                releaseSlot();
             }
 
         }
